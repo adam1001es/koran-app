@@ -106,13 +106,14 @@ set:'<svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" strok
 const CORNER=(()=>{let p='';for(const a of[0,30,60,90]){const r=a*Math.PI/180;p+=`<circle cx="${(27*Math.cos(r)).toFixed(1)}" cy="${(27*Math.sin(r)).toFixed(1)}" r="8"/>`}return p})();
 // Kachel: je Viertel Fortschritt wird eine Ecke bemalt
 function tile(l,tag,cls=''){const n=part(l)>=1?4:Math.floor(part(l)*4-1e-9)+(part(l)>0&&part(l)<.25?1:part(l)>0?1:0);let c='';const T=['','translate(100 0) scale(-1 1)','translate(100 100) scale(-1 -1)','translate(0 100) scale(1 -1)'];
- for(let i=0;i<4;i++)c+=`<g transform="${T[i]}">`+(i<Math.min(4,n)?`<g style="fill:var(--blue)">${CORNER}<circle r="28"/></g><circle r="21" style="fill:var(--tile)"/><circle r="17" style="fill:var(--turq)"/><circle r="7" style="fill:var(--btn)"/>`:`<circle r="24" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>`)+'</g>';
+ for(let i=0;i<4;i++)c+=`<g transform="${T[i]}">`+(i<Math.min(4,n)?`<g style="fill:var(--blue)">${CORNER}<circle r="28"/></g><circle r="21" style="fill:var(--tile)"/><circle r="17" style="fill:var(--turq)"/><circle r="7" style="fill:var(--mark)"/>`:`<circle r="24" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>`)+'</g>';
  const g=l.k=='S'?`<span class="ar s">${SA[l.s]}</span>`:`<span class="ar ${l.g=='سشصض'?'l5':l.k=='L'?'l4':''}">${l.k=='L'?[...l.g].join(' '):l.g}</span>`;
  return`<${tag} class="k ${cls}" ${tag=='button'?`data-a="open" data-v="${l.id}" aria-label="${esc(title(l))}"`:''}><svg viewBox="0 0 100 100" aria-hidden="true">${c}</svg>${g}</${tag}>`}
 
 /* Buchstaben nach ihrer sichtbaren Form mittig setzen */
 const mc=document.createElement('canvas').getContext('2d');
-function center(){for(const e of $$('.big,.word,.o .ar,.tiles .ar,.k .ar,.grid .ar,.parts .ar')){const x=e.textContent;if(!x)continue;mc.font='100px Qalam';mc.direction='rtl';const m=mc.measureText(x),s=-((m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent))/200;if(isFinite(s))e.style.transform='translateY('+s.toFixed(3)+'em)'}}
+function center(){for(const e of $$('.big,.word,.o .ar,.tiles .ar,.k .ar,.grid .ar,.parts .ar')){const x=e.textContent;if(!x)continue;mc.font='100px Qalam';mc.direction='rtl';const m=mc.measureText(x),s=-((m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent))/200;if(isFinite(s))e.style.transform='translateY('+s.toFixed(3)+'em)'}
+ for(const e of $$('.stage>.word,.stage>.big,.o .ar,.slot .word')){e.style.fontSize='';const p=e.closest('.stage,.o'),r=(p.clientWidth-24)/e.offsetWidth;if(r<1)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*r+'px'}}
 document.fonts.load('40px Qalam','ب').then(()=>center()).catch(()=>{});
 
 /* ---------- Ansichten ---------- */
@@ -224,13 +225,15 @@ const trace={async init(cv,c){this.c=null;try{await document.fonts.load('100px Q
  let o=0,n=0;for(let i=0;i<N.length;i++)if(N[i]){n++;if(!near[i])o++}return{cov,out:n?o/n:1}}};
 
 /* ---------- Vorlesen, Aufnehmen, KI ---------- */
-const rec={};
-const voiceBox=(i,k)=>`<div class="t info" data-box="${i.id}"><div class="f">${MIC?`<button class="b" data-a="rec" data-v="${i.id}">${I.mic}${t('rec')}</button><button class="b" data-a="mine" data-v="${i.id}" ${rec[i.id]?'':'hidden'}>${I.play}${t('mine')}</button>`:''}<button class="b" data-a="hear" data-v="${i.id}">${I.play}${t('model')}</button></div><div class="ai" role="status"></div>${i.k=='S'?`<label class="chk"><input type="checkbox" id="can-${i.id}" data-c="can" data-v="${i.id}" ${box(i.id)>=2?'checked':''}>${t('can')}</label>`:`<div class="f"><span>${t('self')}</span><button class="b" data-a="self" data-v="1">${t('yes')}</button><button class="b" data-a="self" data-v="">${t('no')}</button></div>`}</div>`;
+const rec={},recB={};
+const voiceBox=(i,k)=>`<div class="t info" data-box="${i.id}"><div class="f">${MIC?`<button class="b" data-a="rec" data-v="${i.id}">${I.mic}${t('rec')}</button><button class="b" data-a="mine" data-v="${i.id}" ${rec[i.id]?'':'hidden'}>${I.play}${t('mine')}</button>`:''}<button class="b" data-a="hear" data-v="${i.id}">${I.play}${t('model')}</button></div><div class="ai" role="status"></div>${i.k=='S'?`<label class="chk"><input type="checkbox" id="can-${i.id}" data-c="can" data-v="${i.id}" ${box(i.id)>=2?'checked':''}>${t('can')}</label>`:`<div class="f" style="gap:8px"><span style="flex:1 0 100%">${t('self')}</span><button class="b" data-a="self" data-v="1">${t('yes')}</button><button class="b" data-a="self" data-v="">${t('no')}</button></div>`}</div>`;
 let mr=null;
 async function record(btn){const id=btn.dataset.v,bx=btn.closest('[data-box]'),ai=$('.ai',bx);if(mr){mr.stop();return}hush();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){ai.textContent=t('micNo');return}
  const ch=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);const end=setTimeout(()=>mr&&mr.stop(),id[0]=='S'?40000:7000);btn.classList.add('on');btn.lastChild.textContent=t('stop');ai.textContent='';
- mr.onstop=async()=>{clearTimeout(end);const type=mr.mimeType;mr=null;st.getTracks().forEach(x=>x.stop());btn.classList.remove('on');btn.lastChild.textContent=t('rec');const b=new Blob(ch,{type});if(rec[id])URL.revokeObjectURL(rec[id]);rec[id]=URL.createObjectURL(b);const m=$('[data-a=mine]',bx);if(m)m.hidden=false;
-  if(S.ki&&ai.isConnected&&BYID[id].k!='L')await judge(b,BYID[id],bx,ai);else{await wait(200);if(ai.isConnected)playUrl(rec[id])}};mr.start()}
+ mr.onstop=async()=>{clearTimeout(end);const type=mr.mimeType;mr=null;st.getTracks().forEach(x=>x.stop());btn.classList.remove('on');btn.lastChild.textContent=t('rec');const b=new Blob(ch,{type});if(rec[id])URL.revokeObjectURL(rec[id]);rec[id]=URL.createObjectURL(b);recB[id]=b;const m=$('[data-a=mine]',bx);if(m)m.hidden=false;
+  if(!ai.isConnected)return;const L=BYID[id].k=='L';if(S.ki&&!L)return judge(b,BYID[id],bx,ai);
+  // Ohne Prüfung: sagen, warum, und beide Aufnahmen nacheinander abspielen
+  ai.innerHTML=L?`<p>${t('aiL')}</p>`:`<p>${t('aiOff')}</p><button class="b" data-a="kion" data-v="${id}" style="justify-self:start">${t('kiOn')}</button>`;await wait(200);if(ai.isConnected&&await play(rec[id])){await wait(350);if(ai.isConnected&&!mr)ACT.hear(id)}};mr.start()}
 function playUrl(u){hush();au.src=u;au.onended=null;au.play().catch(()=>{})}
 /* Aussprachehilfe: ein Koran-Modell auf dem Gerät (pruefer.js). Keine Aufnahme verlässt das Gerät. */
 let wk=null,wn=0;const wq={};
@@ -277,7 +280,7 @@ put(v,b){const s=Q.st,i=Q.x.i;if(s.done||s.at>=s.u.length)return;if(v!=s.u[s.at]
 wipe(){trace.s=[];trace.draw();$('#tm').textContent=''},
 trc(v,b){if(!trace.c||!trace.s.length)return;const j=trace.judge(),ok=j.cov>=.62&&j.out<=.25;if(ok){b.parentNode.remove();return feedback(true,'w')}if(++trace.fails>2){b.parentNode.remove();return feedback(false,'w')}$('#tm').textContent=t(j.out>.25?'tOut':'tMiss')},
 self(v){const x=Q.x,r=me().I[x.i.id]||={b:0,d:0,n:0,l:'r'};Q.pts[x.i.id]=(Q.pts[x.i.id]||0)+(v?.5:-.5);save();ACT.next()},
-rec:(v,b)=>record(b),mine:v=>playUrl(rec[v]),
+rec:(v,b)=>record(b),kion(v,b){const bx=b.closest('[data-box]');hush();S.ki=true;save();judge(recB[v],BYID[v],bx,$('.ai',bx))},mine:v=>playUrl(rec[v]),
 async sall(v){const l=LES.find(x=>x.id==v);for(let n=1;n<=l.v.length;n++){const e=$(`[data-n="${n}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});if(!await verse(l.s,n))return}},
 sw(v){const[s,n,j]=v.split('-').map(Number);verse(s,n,j)}};
 function mark(v){$$('.o').forEach((o,n)=>{if(Q.x.o[n])o.classList.add('ok');else if(n==v)o.classList.add('no');o.classList.remove('sel')})}
@@ -295,5 +298,5 @@ if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 (async()=>{let x=null;try{x=window.claude&&claude.use?await claude.use('tts'):null}catch(e){}ctts=x||null;if(x){x.onState(e=>setTalk(e.state!='idle'));
  if(x.languages)clang=await x.languages().catch(()=>null);const slot=document.getElementById('snd');if(x.soundButton){if(x.onSound)x.onSound(e=>{const was=sbOn;sbOn=e.on;speaker();if(e.on&&!was&&Q)say(cardKeys(Q.x))});sb=await x.soundButton(slot,{tone:'dark'}).catch(()=>false)}}
  document.body.classList.toggle('sb',sb);speaker();if(V=='set'&&!Q)show('set')})();
-if(!PREVIEW&&(location.protocol=='https:'||location.hostname=='localhost')&&'serviceWorker'in navigator){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(!PREVIEW&&(location.protocol=='https:'||location.hostname=='localhost')&&'serviceWorker'in navigator){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const alt=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(alt&&!Q&&!mr&&V!='who')location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
