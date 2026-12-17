@@ -13,7 +13,7 @@ const Vergleich=(()=>{const V={'َ':'a','ِ':'i','ُ':'u'},G='اۦۥ';
   const wort=p=>{const i=grenzen.findIndex(g=>p<g);return i<0?grenzen.length-1:i},fehler=[],schluss=E.length-1;
   E.forEach((e,i)=>{const h=z[i],w=wort(e.p);let f=null;
    if(e.c){if(!h){if(!(i==0&&e.c=='ء'))f={art:'X',soll:e.c}}else if(h.c!=e.c)f={art:'C',soll:e.c,ist:h.c};else if(e.d&&!h.d&&i)f={art:'D',soll:e.c}}
-   else{const vor=E[i-1]&&E[i-1].c||'';if(i==schluss&&!e.l)return;if(!h){if(e.l)f={art:'L',soll:e.v,nach:vor}}else if(h.v!=e.v)f={art:'V',soll:e.v,ist:h.v,nach:vor};else if(e.l&&!h.l&&i!=schluss)f={art:'L',soll:e.v,nach:vor}}
+   else{const vor=E[i-1]&&E[i-1].c||'';if(i==schluss&&!e.l)return;if(!h){if(e.l)f={art:'L',soll:e.v,nach:vor}}else if(h.v!=e.v)f={art:'V',soll:e.v,ist:h.v,nach:vor,l:e.l};else if(e.l&&!h.l&&i!=schluss)f={art:'L',soll:e.v,nach:vor}}
    if(f){f.wort=w;fehler.push(f)}});
   return{fehler}}})();
 // Erwartete Laute der Suren und Wortgrenzen, aus der Tabelle von Tasmee (Text: Tanzil.net, CC BY 3.0)

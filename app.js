@@ -134,7 +134,7 @@ prof(){const p=me(),e=ev(),rows=(o,f)=>['h','s','r','w'].map(k=>[k,o[k]||[0,0]])
  <div class="t card"><h2>${t('pC')}</h2>${tot?rows(p.C):`<p class="dim">${t('pNo')}</p>`}${weak?`<p>${t('pW',{x:t('c'+weak)})}</p>`:''}<p class="dim">${t('pL',{a:all.filter(i=>box(i.id)>=2).length,b:all.length})}</p></div>${nav()}`},
 set(){return`<h1>${t('nSet')}</h1><div class="t card"><h2>${t('sL')}</h2>${langs()}<label class="chk"><input type="checkbox" id="vo" data-c="voice" ${auto()?'checked':''} ${canSay()?'':'disabled'}>${t('sV')}</label></div>
  <div class="t card"><h2>${t('who')}</h2><div class="seg">${S.P.map((p,i)=>`<button class="b ${i==S.cur?'on':''}" data-a="person" data-v="${i}">${esc(p.n)}</button>`).join('')}</div><div class="seg"><button class="b ${me().kid?'on':''}" data-a="pk" data-v="1">${t('kid')}</button><button class="b ${me().kid?'':'on'}" data-a="pk" data-v="">${t('adult')}</button></div><div class="seg"><button class="b" data-a="add">${t('add')}</button><button class="b" style="color:var(--red)" data-a="del">${t('del')}</button></div></div>
- <div class="t card"><h2>${t('sK')}</h2>${PREVIEW||!MIC?`<p>${t('sKn')}</p>`:`<label class="chk"><input type="checkbox" id="ki" data-c="ki" ${S.ki?'checked':''}>${t('sKt')}</label><p class="ai" role="status"></p>`}<p class="dim">${t('sKx')}</p></div>
+ <div class="t card"><h2>${t('sK')}</h2>${PREVIEW||!MIC?`<p>${t('sKn')}</p>`:`<label class="chk"><input type="checkbox" id="ki" data-c="ki" ${S.ki?'checked':''}>${t('sKt')}</label><p class="ai" role="status"></p><label class="chk"><input type="checkbox" id="kv" data-c="kv" ${S.kv===false?'':'checked'}>${t('sKv')}</label>`}<p class="dim">${t('sKx')}</p></div>
  <div class="t card"><h2>${t('sQ')}</h2><p>${t('sQx')}</p><p class="dim">TTS: Supertonic 3 (Supertone), Piper edon (Shqip). ${PREVIEW?'':'Tasmee model by Golden Quran (github.com/Golden-Quran/tasmee-engine), CC BY-SA 4.0. ONNX Runtime Web (MIT).'}</p><p class="dim">${t('teach')}</p></div>${nav()}`}};
 const DEMO=()=>{const keep=me;let h='';const z={I:{}};LES.slice(0,12).forEach((l,i)=>{l.it.forEach((x,j)=>{if(i<3||(i==3&&j<2))z.I[x.id]={b:2}})});const o=S.P,c=S.cur;S.P=[z];S.cur=0;h=LES.slice(0,12).map(l=>tile(l,'div')).join('');S.P=o;S.cur=c;return h};
 
@@ -228,12 +228,12 @@ const trace={async init(cv,c){this.c=null;try{await document.fonts.load('100px Q
 const rec={},recB={};
 const voiceBox=(i,k)=>`<div class="t info" data-box="${i.id}"><div class="f">${MIC?`<button class="b" data-a="rec" data-v="${i.id}">${I.mic}${t('rec')}</button><button class="b" data-a="mine" data-v="${i.id}" ${rec[i.id]?'':'hidden'}>${I.play}${t('mine')}</button>`:''}<button class="b" data-a="hear" data-v="${i.id}">${I.play}${t('model')}</button></div><div class="ai" role="status"></div>${i.k=='S'?`<label class="chk"><input type="checkbox" id="can-${i.id}" data-c="can" data-v="${i.id}" ${box(i.id)>=2?'checked':''}>${t('can')}</label>`:`<div class="f" style="gap:8px"><span style="flex:1 0 100%">${t('self')}</span><button class="b" data-a="self" data-v="1">${t('yes')}</button><button class="b" data-a="self" data-v="">${t('no')}</button></div>`}</div>`;
 let mr=null;
-async function record(btn){const id=btn.dataset.v,bx=btn.closest('[data-box]'),ai=$('.ai',bx);if(mr){mr.stop();return}hush();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){ai.textContent=t('micNo');return}
+async function record(btn){const id=btn.dataset.v,bx=btn.closest('[data-box]'),ai=$('.ai',bx);if(mr){mr.stop();return}hush();whole('s/'+S.lang+'.mp3');let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){ai.textContent=t('micNo');return}
  const ch=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);const end=setTimeout(()=>mr&&mr.stop(),id[0]=='S'?40000:7000);btn.classList.add('on');btn.lastChild.textContent=t('stop');ai.textContent='';
  mr.onstop=async()=>{clearTimeout(end);const type=mr.mimeType;mr=null;st.getTracks().forEach(x=>x.stop());btn.classList.remove('on');btn.lastChild.textContent=t('rec');const b=new Blob(ch,{type});if(rec[id])URL.revokeObjectURL(rec[id]);rec[id]=URL.createObjectURL(b);recB[id]=b;const m=$('[data-a=mine]',bx);if(m)m.hidden=false;
   if(!ai.isConnected)return;const L=BYID[id].k=='L';if(S.ki&&!L)return judge(b,BYID[id],bx,ai);
   // Ohne Prüfung: sagen, warum, und beide Aufnahmen nacheinander abspielen
-  ai.innerHTML=L?`<p>${t('aiL')}</p>`:`<p>${t('aiOff')}</p><button class="b" data-a="kion" data-v="${id}" style="justify-self:start">${t('kiOn')}</button>`;await wait(200);if(ai.isConnected&&await play(rec[id])){await wait(350);if(ai.isConnected&&!mr)ACT.hear(id)}};mr.start()}
+  ai.innerHTML=L?`<p>${t('aiL')}</p>`:`<p>${t('aiOff')}</p><button class="b" data-a="kion" data-v="${id}" style="justify-self:start">${t('kiOn')}</button>`;await wait(300);if(ai.isConnected&&(S.kv===false||await say(['vK']))&&await play(rec[id])){await wait(350);if(ai.isConnected&&!mr)ACT.hear(id)}};mr.start()}
 function playUrl(u){hush();au.src=u;au.onended=null;au.play().catch(()=>{})}
 /* Aussprachehilfe: ein Koran-Modell auf dem Gerät (pruefer.js). Keine Aufnahme verlässt das Gerät. */
 let wk=null,wn=0;const wq={};
@@ -242,15 +242,20 @@ function pruefer(m,prog){if(!wk){wk=new Worker('pruefer.js');wk.onmessage=e=>{co
 async function pcm16(blob){const A=new(window.AudioContext||webkitAudioContext)(),b=await A.decodeAudioData(await blob.arrayBuffer());A.close();const O=new OfflineAudioContext(1,Math.ceil(b.duration*16000),16000),s=O.createBufferSource();s.buffer=b;s.connect(O.destination);s.start();return(await O.startRendering()).getChannelData(0)}
 // erwartete Laute eines einzelnen Worts, in der Schreibweise des Modells
 const lautsoll=(w,end)=>{let o='';const H={a:'َ',i:'ِ',u:'ُ'},G={a:'ا',i:'ۦ',u:'ۥ'},q=sounds(w,end);if(q[0]&&q[0].v)o='ء';else if(HZ.includes(units(w)[0].b))o='ء';for(const x of q)if(x.v)o+=H[x.v]+(x.l?G[x.v].repeat(2):'');else if(x.c!='-')o+=x.c;return o};
-async function judge(blob,i,bx,ai){ai.textContent=t('aiWait');const S1=i.k=='S';try{const pcm=await pcm16(blob);let e=0;for(const x of pcm)e+=x*x;if(Math.sqrt(e/pcm.length)<.003){ai.textContent=t('aiUnclear');return}
+// Korrektur zum Anhören: Ansage in der Sprache der App, Buchstaben und Wörter nur aus echten Aufnahmen
+const kvl={};
+async function korrektur(id){const u=kvl[id],i=BYID[id];if(!u)return;if(typeof u=='string')return say([u]);const S1=i.k=='S',[s,n]=S1?i.id.slice(2).split('-').map(Number):[],nm=c=>play('n/'+c.charCodeAt(0).toString(16).padStart(4,'0')+'.mp3'),pause=async()=>{const k=tok;await wait(180);return k==tok};
+ const vor=u.map((f,x)=>()=>[...(S1?[()=>say(['vW']),()=>verse(s,n,f.wort),pause]:[]),...(f.art=='C'?[()=>say(['vH']),()=>nm(f.ist),pause,()=>say(['vS']),()=>nm(f.soll),...(x?[]:[pause,()=>say(['T'+f.soll])])]:f.art=='V'?[()=>say([(f.l?'vl':'v')+f.soll])]:f.art=='L'?[()=>say(['vL'])]:[()=>say([f.art=='D'?'vD':'vX']),()=>nm(f.soll)]),pause]).flatMap(f=>f());
+ for(const tu of[...vor,...(S1?[]:[()=>say(['vM']),()=>snd(i),pause]),()=>say(['vN'])])if(!await tu())return}
+async function judge(blob,i,bx,ai){ai.textContent=t('aiWait');const S1=i.k=='S',sag=u=>{kvl[i.id]=u;if(S.kv!==false)korrektur(i.id)};try{const pcm=await pcm16(blob);let e=0;for(const x of pcm)e+=x*x;if(Math.sqrt(e/pcm.length)<.003){ai.textContent=t('aiUnclear');sag('vUn');return}
  const h=await pruefer({pcm},p=>{if(ai.isConnected)ai.textContent=t('kiLoad')+' '+Math.round(p*100)+' %'});if(!ai.isConnected)return;
  let soll,gr,ws;if(S1){const v=+i.id.split('-')[1];[soll,gr]=SOLL[i.les.s+':'+v];ws=i.les.v[v-1][0]}else{soll=lautsoll(i.w[0],i.end);gr=[soll.length];ws=[i.w[0]]}
  const u=Vergleich(soll,gr,h,!S1),b=$$('p button',bx);if(S1)b.forEach(x=>x.classList.remove('er'));
- if(u.unklar){ai.textContent=t('aiUnclear');return}if(!u.fehler.length){ai.innerHTML=`<p class="row" style="color:var(--blue)">${I.ok}<b>${t('aiOk')}</b></p>`;return}
+ if(u.unklar){ai.textContent=t('aiUnclear');sag('vUn');return}if(!u.fehler.length){ai.innerHTML=`<p class="row" style="color:var(--blue)">${I.ok}<b>${t('aiOk')}</b></p>`;sag('vOk');return}
  const zeig=f=>{const V0={a:'َ',i:'ِ',u:'ُ'},L=c=>`<b class="ar">${c}</b>`,n=c=>(PAT[c]?name(c):lat(c)),silbe=(v,l)=>L((f.nach||'ـ')+V0[v]+(l?{a:'ا',i:'ي',u:'و'}[v]:''))+' '+lat(f.nach)+(l?LONG[v]:v);
-  return f.art=='C'?[t('kC'),L(f.ist)+' '+n(f.ist),L(f.soll)+' '+n(f.soll),TIP[f.soll]?esc(TIP[f.soll][li()]):'']:f.art=='V'?[t('kC'),silbe(f.ist),silbe(f.soll),'']:f.art=='L'?[t('kL'),'',silbe(f.soll,1),'']:f.art=='D'?[t('kD'),'',L(f.soll+'ّ')+' '+n(f.soll),'']:[t('kX'),'',L(f.soll||'')+' '+n(f.soll),'']};
+  return f.art=='C'?[t('kC'),L(f.ist)+' '+n(f.ist),L(f.soll)+' '+n(f.soll),TIP[f.soll]?esc(TIP[f.soll][li()]):'']:f.art=='V'?[t('kC'),silbe(f.ist),silbe(f.soll,f.l),'']:f.art=='L'?[t('kL'),'',silbe(f.soll,1),'']:f.art=='D'?[t('kD'),'',L(f.soll+'ّ')+' '+n(f.soll),'']:[t('kX'),'',L(f.soll||'')+' '+n(f.soll),'']};
  const ge=new Set,liste=[];for(const f of u.fehler){if(S1&&b[f.wort])b[f.wort].classList.add('er');if(liste.length<2&&!ge.has(f.wort+f.art+f.soll)){ge.add(f.wort+f.art+f.soll);liste.push(f)}}
- ai.innerHTML=liste.map(f=>{const[m,a,c,tip]=zeig(f);return`<p>${S1?`<b class="ar">${ws[f.wort]}</b><br>`:''}${m.replace('{a}',()=>a).replace('{b}',()=>c)}${tip?`<br><small>${tip}</small>`:''}</p>`}).join('')+`<p class="dim">${t('kH')}</p>`}catch(e){if(ai.isConnected)ai.textContent=t('aiErr')}}
+ ai.innerHTML=liste.map(f=>{const[m,a,c,tip]=zeig(f);return`<p>${S1?`<b class="ar">${ws[f.wort]}</b><br>`:''}${m.replace('{a}',()=>a).replace('{b}',()=>c)}${tip?`<br><small>${tip}</small>`:''}</p>`}).join('')+`<button class="b" data-a="kvh" data-v="${i.id}" style="justify-self:start">${I.play}${t('kvH')}</button><p class="dim">${t('kH')}</p>`;sag(liste)}catch(e){if(ai.isConnected)ai.textContent=t('aiErr')}}
 
 /* ---------- Suren ---------- */
 function sura(l){hush();V='sura';Q=null;app.className='';const num=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -280,16 +285,16 @@ put(v,b){const s=Q.st,i=Q.x.i;if(s.done||s.at>=s.u.length)return;if(v!=s.u[s.at]
 wipe(){trace.s=[];trace.draw();$('#tm').textContent=''},
 trc(v,b){if(!trace.c||!trace.s.length)return;const j=trace.judge(),ok=j.cov>=.62&&j.out<=.25;if(ok){b.parentNode.remove();return feedback(true,'w')}if(++trace.fails>2){b.parentNode.remove();return feedback(false,'w')}$('#tm').textContent=t(j.out>.25?'tOut':'tMiss')},
 self(v){const x=Q.x,r=me().I[x.i.id]||={b:0,d:0,n:0,l:'r'};Q.pts[x.i.id]=(Q.pts[x.i.id]||0)+(v?.5:-.5);save();ACT.next()},
-rec:(v,b)=>record(b),kion(v,b){const bx=b.closest('[data-box]');hush();S.ki=true;save();judge(recB[v],BYID[v],bx,$('.ai',bx))},mine:v=>playUrl(rec[v]),
+rec:(v,b)=>record(b),kvh:v=>korrektur(v),kion(v,b){const bx=b.closest('[data-box]');hush();S.ki=true;save();judge(recB[v],BYID[v],bx,$('.ai',bx))},mine:v=>playUrl(rec[v]),
 async sall(v){const l=LES.find(x=>x.id==v);for(let n=1;n<=l.v.length;n++){const e=$(`[data-n="${n}"]`);if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});if(!await verse(l.s,n))return}},
 sw(v){const[s,n,j]=v.split('-').map(Number);verse(s,n,j)}};
 function mark(v){$$('.o').forEach((o,n)=>{if(Q.x.o[n])o.classList.add('ok');else if(n==v)o.classList.add('no');o.classList.remove('sel')})}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.v,b)});
 app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='nm')ACT.create();if(Q&&/^[1-4]$/.test(e.key)&&e.target.tagName!='INPUT'){const o=$$('.o')[e.key-1];if(o)o.click()}});
-app.addEventListener('change',e=>{const c=e.target.dataset.c;if(c=='voice'){S.voice=e.target.checked;save()}if(c=='ki'){S.ki=e.target.checked;save();const o=$('.card .ai');o.textContent='';if(S.ki){const b=e.target;o.textContent=t('kiLoad');pruefer({},p=>{o.textContent=t('kiLoad')+' '+Math.round(p*100)+' %'}).then(()=>{o.textContent=t('kiDa')}).catch(()=>{S.ki=false;save();b.checked=false;o.textContent=t('kiNo')})}}if(c=='can'){const r=me().I[e.target.dataset.v]||={b:0,d:0,n:0,l:'r'};r.b=e.target.checked?2:1;save()}});
+app.addEventListener('change',e=>{const c=e.target.dataset.c;if(c=='voice'){S.voice=e.target.checked;save()}if(c=='kv'){S.kv=e.target.checked;save()}if(c=='ki'){S.ki=e.target.checked;save();const o=$('.card .ai');o.textContent='';if(S.ki){const b=e.target;o.textContent=t('kiLoad');pruefer({},p=>{o.textContent=t('kiLoad')+' '+Math.round(p*100)+' %'}).then(()=>{o.textContent=t('kiDa')}).catch(()=>{S.ki=false;save();b.checked=false;o.textContent=t('kiNo')})}}if(c=='can'){const r=me().I[e.target.dataset.v]||={b:0,d:0,n:0,l:'r'};r.b=e.target.checked?2:1;save()}});
 // Ton auf dem iPhone beim ersten Antippen freischalten
 document.addEventListener('click',()=>{if(!au.src){au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})}},{capture:true,once:true});
-window.__test={lautsoll,sounds,tl,altTl,name,LES,get S(){return S},set S(v){S=v},get Q(){return Q},show,session,trace,BYID,ev,lead};
+window.__test={korrektur,kvl,lautsoll,sounds,tl,altTl,name,LES,get S(){return S},set S(v){S=v},get Q(){return Q},show,session,trace,BYID,ev,lead};
 try{localStorage.removeItem('kl-key')}catch(e){}   // früherer API-Schlüssel, wird nicht mehr gebraucht
 const boot=d=>{const l=d&&LES.find(x=>x.id==d.l);if(S.P.length&&l)session(l);else show(S.P.length?(d&&VIEW[d.v]?d.v:'home'):'who');cloud.init()},hot=window.claude&&claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({v:V,l:Q?Q.l.id:''}));

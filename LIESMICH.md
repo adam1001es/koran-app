@@ -15,6 +15,7 @@ Das Mikrofon funktioniert nur über eine **https**-Adresse.
 Unter *Einstellungen* „Beim Vorlesen zuhören und Hinweise geben“ einschalten. Es braucht keinen Schlüssel und kostet nichts.
 
 - Das Sprachmodell wird einmal geladen (rund 41 MB) und läuft dann nur auf dem Gerät, auch offline. Keine Aufnahme wird verschickt.
+- Das Ergebnis kommt als Text und gesprochen: Ansagen aus `s/`, Buchstaben und Wörter nur aus echten Aufnahmen. Abschaltbar in den Einstellungen („Ergebnis auch laut sagen“).
 - Es prüft Wörter und Verse, keine einzelnen Buchstabennamen. Schwere und leichte Laute bei ر und ل, Qalqala und die genaue Länge eines Madd prüft es nicht.
 - Es kann sich irren, bei Kinderstimmen öfter. Die feine Aussprache sollte eine Lehrperson abhören.
 
