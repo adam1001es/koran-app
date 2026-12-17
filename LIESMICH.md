@@ -35,6 +35,16 @@ Die Ansagen liegen fertig in `s/` (eine Datei je Sprache, erzeugt mit Supertonic
 
 Eigene Aufnahmen einfach unter gleichem Namen ersetzen. Danach in `sw.js` die Nummer hinter `koranlesen-` erhöhen.
 
+## Regeln für Änderungen
+
+Die App muss in jedem Ordner und auf jeder Adresse laufen, auch neben anderen Seiten.
+
+- Alle Pfade relativ lassen (`./`, `app.js`, `ort/…`).
+- Nichts von fremden Servern nachladen.
+- Die Dateiliste in `sw.js` muss zu den echten Dateien passen.
+- Der Server muss `.mjs` als JavaScript und `.wasm` als `application/wasm` ausliefern.
+- Lernstand und Offline-Speicher gelten je Adresse und ziehen nicht von selbst um.
+
 ## Quellen und Rechte
 
 - **Rezitation:** Mahmud Khalil al-Husary, Lehrrezitation (Hafs), über https://everyayah.com. Dort steht keine ausdrückliche Lizenz. Üblich ist die kostenlose, nicht kommerzielle Nutzung mit Quellenangabe. Vor einem Verkauf der App die Rechte klären oder eigene Aufnahmen verwenden.
